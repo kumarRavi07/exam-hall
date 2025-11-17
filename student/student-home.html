@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard — Exam Hall Management</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            background-image: url('../assets/backgrounds/college-bg.jpg'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .glass {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade {
+            animation: fadeIn 0.9s ease-in-out;
+        }
+
+        .hover-row:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .profile-hover:hover {
+            scale: 1.1;
+            background: rgba(255, 255, 255, 0.4);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-white relative">
+
+    <!-- Dark overlay -->
+    <div class="absolute inset-0 bg-black/70"></div>
+
+    <!-- Navbar -->
+    <header class="relative z-10 glass p-5 shadow flex justify-between items-center">
+        <h1 class="text-2xl font-bold tracking-wide text-blue-300">Student Dashboard</h1>
+
+        <div class="flex items-center gap-4">
+
+            <!-- Profile button -->
+            <button onclick="window.location.href='profile.html'"
+                class="w-12 h-12 rounded-full border-2 border-white/70 profile-hover flex items-center justify-center transition">
+                <img src="../student/student-profile.html" class="w-10 h-10 rounded-full">
+            </button>
+
+            <!-- Refresh button -->
+            <button id="logoutBtn" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded font-semibold">
+                Refresh
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 fade max-w-5xl mx-auto mt-10 p-6 glass rounded-xl shadow-xl">
+
+        <h2 class="text-3xl font-bold mb-2 text-white">Welcome, 
+            <span id="studentName"></span>
+        </h2>
+        <p class="text-blue-200 mb-6">Here is your exam hall schedule & details.</p>
+
+        <!-- Student Info Section -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+
+            <!-- Profile Card -->
+            <div class="glass p-5 rounded-xl shadow text-center">
+                <img src="../assets/profile/default-student.png" 
+                     class="w-24 h-24 mx-auto rounded-full mb-3 shadow-lg border-2 border-white/50">
+                <h3 class="text-xl font-semibold" id="stuNameCard"></h3>
+                <p class="text-blue-200" id="stuIdCard"></p>
+            </div>
+
+            <!-- Details Card -->
+            <div class="glass p-5 rounded-xl shadow col-span-2">
+                <h3 class="text-xl font-semibold mb-3">Student Information</h3>
+                <p><strong>Register No:</strong> <span id="stuReg"></span></p>
+                <p><strong>Department:</strong> <span id="stuDept">Computer Science</span></p>
+            </div>
+
+        </div>
+
+        <!-- Exam Schedule Table -->
+        <h3 class="text-2xl font-bold mb-4">Your Exam Schedule</h3>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full glass text-white rounded-xl overflow-hidden">
+                <thead class="bg-black/50">
+                    <tr>
+                        <th class="p-3">Date</th>
+                        <th class="p-3">Subject</th>
+                        <th class="p-3">Room</th>
+                        <th class="p-3">Seat</th>
+                        <th class="p-3">Invigilator</th>
+                    </tr>
+                </thead>
+                <tbody id="examBody" class="bg-white/10"></tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <!-- JS -->
+    <script>
+        // Dummy manual user (NO login needed)
+        const user = {
+            name: "John Doe",
+            id: "CSE21CS045",
+            exams: [
+                { date: "2025-01-28", subject: "Computer Networks", room: "203-B", seat: "45", invigilator: "Mrs. Menakshi" },
+                { date: "2025-01-30", subject: "Java Programming", room: "108-A", seat: "22", invigilator: "Mr. Prakash" },
+                { date: "2025-02-02", subject: "Operating Systems", room: "301-C", seat: "12", invigilator: "Dr. Shilpa" }
+            ]
+        };
+
+        // Set Student Details
+        document.getElementById("studentName").innerText = user.name;
+        document.getElementById("stuNameCard").innerText = user.name;
+        document.getElementById("stuIdCard").innerText = user.id;
+        document.getElementById("stuReg").innerText = user.id;
+
+        // Fill Exam Table
+        const examBody = document.getElementById("examBody");
+
+        user.exams.forEach(exam => {
+            examBody.innerHTML += `
+                <tr class="text-center border-b border-white/20 hover-row transition">
+                    <td class="p-3">${exam.date}</td>
+                    <td class="p-3">${exam.subject}</td>
+                    <td class="p-3">${exam.room}</td>
+                    <td class="p-3">${exam.seat}</td>
+                    <td class="p-3">${exam.invigilator}</td>
+                </tr>
+            `;
+        });
+
+        // Refresh Button
+        document.getElementById("logoutBtn").onclick = () => location.reload();
+    </script>
+
+</body>
+
+</html>

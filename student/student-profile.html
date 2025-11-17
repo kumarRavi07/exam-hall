@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile — Exam Hall Management</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            background-image: url('../assets/backgrounds/college-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .glass {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade {
+            animation: fadeIn 0.9s ease-in-out;
+        }
+
+        .profile-shadow {
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen relative text-white">
+
+    <div class="absolute inset-0 bg-black/70"></div>
+
+    <!-- Navbar -->
+    <header class="relative z-10 glass p-5 shadow flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-blue-300 tracking-wide">Student Profile</h1>
+
+        <button onclick="window.location.href='student-home.html'" 
+                class="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded font-semibold">
+            Back to Dashboard
+        </button>
+    </header>
+
+    <!-- MAIN PROFILE CONTAINER -->
+    <main class="relative z-10 max-w-4xl mx-auto mt-12 glass p-8 rounded-2xl fade">
+
+        <!-- PROFILE HEADER -->
+        <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
+
+            <!-- Profile Picture -->
+            <div class="text-center">
+                <img src="../assets/profile/default-student.png"
+                     class="w-40 h-40 rounded-full border-4 border-white/40 profile-shadow mb-4">
+
+                <h2 id="profileName" class="text-2xl font-bold"></h2>
+                <p id="profileID" class="text-blue-200"></p>
+            </div>
+
+            <!-- Basic Info Box -->
+            <div class="glass w-full p-6 rounded-xl shadow-xl">
+                <h3 class="text-xl font-semibold mb-3">Basic Information</h3>
+
+                <p class="mb-2"><strong>Full Name:</strong> <span id="infoName"></span></p>
+                <p class="mb-2"><strong>Register No:</strong> <span id="infoReg"></span></p>
+                <p class="mb-2"><strong>Department:</strong> <span id="infoDept">Computer Science</span></p>
+                <p class="mb-2"><strong>Year:</strong> <span id="infoYear">Final Year</span></p>
+            </div>
+        </div>
+
+        <hr class="my-8 border-white/30">
+
+        <!-- EXTRA INFO -->
+        <div class="glass p-6 rounded-xl shadow-xl">
+            <h3 class="text-xl font-semibold mb-4">Additional Details</h3>
+
+            <p class="mb-2"><strong>Email:</strong> <span id="infoEmail">johndoe@student.com</span></p>
+            <p class="mb-2"><strong>Phone:</strong> <span id="infoPhone">9876543210</span></p>
+            <p class="mb-2"><strong>Address:</strong> <span id="infoAddress">Bangalore, India</span></p>
+        </div>
+
+        <hr class="my-8 border-white/30">
+
+        <!-- QR CODE BOX -->
+        <div class="glass p-6 rounded-xl shadow-xl text-center">
+            <h3 class="text-xl font-semibold mb-4">Student QR Code</h3>
+
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=CSE21CS045" 
+                 class="mx-auto rounded-lg shadow-lg border-2 border-white/40">
+
+            <p class="mt-4 text-blue-200 text-sm">Scan for student ID verification</p>
+        </div>
+
+    </main>
+
+    <!-- JS -->
+    <script>
+        // Dummy student data
+        const user = {
+            name: "John Doe",
+            id: "CSE21CS045",
+            department: "Computer Science Engineering",
+            email: "john.doe@student.com",
+            phone: "9876543210",
+            address: "Bangalore, India"
+        };
+
+        // Fill data
+        document.getElementById("profileName").innerText = user.name;
+        document.getElementById("profileID").innerText = user.id;
+
+        document.getElementById("infoName").innerText = user.name;
+        document.getElementById("infoReg").innerText = user.id;
+        document.getElementById("infoDept").innerText = user.department;
+        document.getElementById("infoEmail").innerText = user.email;
+        document.getElementById("infoPhone").innerText = user.phone;
+        document.getElementById("infoAddress").innerText = user.address;
+    </script>
+
+</body>
+
+</html>

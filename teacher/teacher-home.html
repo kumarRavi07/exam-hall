@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teacher Dashboard — Exam Hall Management</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* Background Slider */
+        .bg-slider {
+            animation: slideBg 25s infinite linear;
+            background-size: cover;
+            background-position: center;
+        }
+
+        @keyframes slideBg {
+            0% { background-image: url('../assets/backgrounds/campus1.jpg'); }
+            33% { background-image: url('../assets/backgrounds/campus2.jpg'); }
+            66% { background-image: url('../assets/backgrounds/campus3.jpg'); }
+            100% { background-image: url('../assets/backgrounds/campus1.jpg'); }
+        }
+
+        .glass {
+            backdrop-filter: blur(14px);
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .hover-card {
+            transition: 0.3s ease;
+        }
+        .hover-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .table-row {
+            transition: 0.25s ease;
+        }
+        .table-row:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.01);
+        }
+
+        .fade {
+            animation: fadeInUp 0.8s ease-in-out;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+
+<body class="bg-slider min-h-screen text-white relative">
+
+    <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-black/40"></div>
+
+    <!-- HEADER -->
+    <header class="relative z-10 glass p-5 flex justify-between items-center shadow">
+        <h1 class="text-3xl font-bold tracking-wide text-blue-300 drop-shadow">
+            Teacher Dashboard
+        </h1>
+
+        <div class="flex gap-4 items-center">
+            <img id="teacherProfilePic"
+                src="../assets/profile/default-teacher.png"
+                class="w-12 h-12 rounded-full cursor-pointer border-2 border-blue-300 hover:scale-110 transition">
+
+            <button id="logoutBtn"
+                class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded font-semibold shadow-lg">
+                Logout
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="relative z-10 fade max-w-6xl mx-auto mt-10 p-8 glass rounded-2xl shadow-2xl">
+
+        <h2 class="text-4xl font-bold mb-1 drop-shadow">
+            Welcome, <span id="teacherName"></span>
+        </h2>
+        <p class="text-blue-200 mb-10 text-lg">
+            Your assigned duties and schedule details are listed below.
+        </p>
+
+        <!-- TOP CARDS -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-14">
+
+            <div class="glass hover-card p-6 rounded-2xl text-center">
+                <img src="../assets/profile/default-teacher.png"
+                     class="w-24 h-24 mx-auto rounded-full mb-4 shadow-lg border-2 border-blue-300">
+                <h3 class="text-2xl font-semibold" id="teacherNameCard"></h3>
+                <p class="text-blue-200 text-lg mt-1" id="teacherIdCard"></p>
+            </div>
+
+            <div class="glass hover-card p-6 rounded-2xl col-span-2">
+                <h3 class="text-2xl font-semibold mb-4">Invigilation Details</h3>
+                <p class="text-lg mb-2"><strong>Department:</strong>
+                    <span id="teacherDept" class="text-blue-200">CSE Department</span>
+                </p>
+                <p class="text-lg"><strong>Total Duties Assigned:</strong>
+                    <span id="dutyCount" class="text-blue-200"></span>
+                </p>
+            </div>
+
+        </div>
+
+        <!-- STAT CARDS -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+            <div class="glass hover-card p-6 rounded-2xl text-center">
+                <h2 class="text-3xl font-bold text-blue-300" id="statTotal"></h2>
+                <p class="text-xl mt-2">Total Duties</p>
+            </div>
+
+            <div class="glass hover-card p-6 rounded-2xl text-center">
+                <h2 class="text-3xl font-bold text-blue-300" id="statUpcoming"></h2>
+                <p class="text-xl mt-2">Upcoming Exams</p>
+            </div>
+
+            <div class="glass hover-card p-6 rounded-2xl text-center">
+                <h2 class="text-3xl font-bold text-blue-300" id="statBlocks"></h2>
+                <p class="text-xl mt-2">Blocks Assigned</p>
+            </div>
+        </div>
+
+        <!-- PREMIUM BACKGROUND IMAGE SECTION -->
+        <div class="relative mb-16 rounded-2xl overflow-hidden shadow-xl">
+            <img src="../assets/backgrounds/campus4.jpg"
+                 class="w-full h-80 object-cover opacity-90">
+
+            <div class="absolute inset-0 bg-gradient-to-b from-black/40 to-black/70 flex flex-col justify-center items-center text-center p-6">
+                <h2 class="text-4xl font-bold mb-2 text-blue-300 drop-shadow">Campus Examination Zone</h2>
+                <p class="text-lg text-blue-100 max-w-xl">
+                    Stay updated with all duties, room allocations, and exam schedules directly from your dashboard.
+                </p>
+            </div>
+        </div>
+
+        <!-- DUTIES TABLE -->
+        <h3 class="text-3xl font-semibold mb-5">Your Invigilation Duties</h3>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full glass text-white rounded-xl overflow-hidden">
+                <thead class="bg-black/40">
+                    <tr class="text-lg">
+                        <th class="p-4">Date</th>
+                        <th class="p-4">Time</th>
+                        <th class="p-4">Room</th>
+                        <th class="p-4">Subject</th>
+                        <th class="p-4">Block</th>
+                    </tr>
+                </thead>
+
+                <tbody id="dutyBody" class="bg-white/10 text-lg"></tbody>
+            </table>
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 mt-16 bg-black/70 text-white p-10 text-center">
+
+        <h2 class="text-2xl font-bold mb-4">Contact Admin</h2>
+
+        <p class="text-blue-200 text-lg">Need help? Reach out anytime.</p>
+
+        <div class="mt-6 space-y-2">
+            <p>📧 Email: <b>admin@collegedashboard.com</b></p>
+            <p>📞 Phone: <b>+91 98765 43210</b></p>
+            <p>📍 Address: CSE Department, VTU Campus, Karnataka</p>
+        </div>
+
+        <p class="mt-8 text-blue-300 text-sm">
+            © 2025 Exam Hall Management — All Rights Reserved.
+        </p>
+
+    </footer>
+
+    <!-- JS -->
+    <script>
+
+        // ------------------------------
+        //  BYPASS LOGIN — USE TEST DATA
+        // ------------------------------
+        let user = JSON.parse(sessionStorage.getItem("currentUser"));
+        if (!user) {
+            user = {
+                name: "Mr. John Doe",
+                id: "TCH2025-01",
+                userType: "teacher",
+                duties: [
+                    { date: "2025-01-28", time: "09:30 AM", room: "203-B", block: "Block A", subject: "Data Structures" },
+                    { date: "2025-01-30", time: "02:00 PM", room: "108-A", block: "Block C", subject: "Operating Systems" },
+                    { date: "2025-02-02", time: "10:00 AM", room: "402-C", block: "Block B", subject: "Computer Networks" },
+                    { date: "2025-02-05", time: "02:00 PM", room: "205-B", block: "Block A", subject: "DBMS" }
+                ]
+            };
+            sessionStorage.setItem("currentUser", JSON.stringify(user));
+        }
+
+        // Fill Profile
+        document.getElementById("teacherName").innerText = user.name;
+        document.getElementById("teacherNameCard").innerText = user.name;
+        document.getElementById("teacherIdCard").innerText = user.id;
+
+        const duties = user.duties;
+        document.getElementById("dutyCount").innerText = duties.length;
+
+        const dutyBody = document.getElementById("dutyBody");
+
+        duties.forEach(d => {
+            dutyBody.innerHTML += `
+                <tr class="text-center border-b border-white/20 table-row">
+                    <td class="p-4">${d.date}</td>
+                    <td class="p-4">${d.time}</td>
+                    <td class="p-4">${d.room}</td>
+                    <td class="p-4">${d.subject}</td>
+                    <td class="p-4">${d.block}</td>
+                </tr>
+            `;
+        });
+
+        // Stats
+        document.getElementById("statTotal").innerText = duties.length;
+        document.getElementById("statUpcoming").innerText = duties.length;
+        document.getElementById("statBlocks").innerText =
+            new Set(duties.map(x => x.block)).size;
+
+        // Logout
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            sessionStorage.clear();
+            alert("Logged out (test mode)");
+        });
+
+    </script>
+
+</body>
+</html>

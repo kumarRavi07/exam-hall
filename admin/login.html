@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+    }
+
+    .glass-box {
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+    }
+
+    .fade-in {
+      animation: fade 1.2s ease-in-out;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+    /* Make interactive elements show pointer cursor */
+    button,
+    a,
+    input[type="button"],
+    input[type="submit"],
+    input[type="reset"] {
+      cursor: pointer;
+    }
+
+    /* Keep the not-allowed cursor when button is disabled for accessibility */
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+
+<body class="bg-cover bg-center bg-no-repeat"
+  style="background-image: url('https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1600&q=80');">
+
+  <!-- Navbar -->
+  <nav class="w-full bg-black/60 text-white py-4 px-8 flex justify-between items-center shadow-lg glass-box">
+    <h1 class="text-xl font-bold tracking-wider text-blue-300">Exam Hall Management System</h1>
+    <p class="text-sm opacity-80">VTU · College Portal</p>
+  </nav>
+
+  <!-- Main -->
+  <div class="min-h-screen flex items-center justify-center px-4">
+
+    <div class="glass-box bg-white/10 shadow-2xl rounded-2xl p-8 w-full max-w-md fade-in border border-white/20">
+
+      <h2 class="text-3xl font-bold text-center text-white mb-6">Login</h2>
+
+      <select id="role"
+        class="w-full p-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:ring-2 focus:ring-blue-300 outline-none mb-3">
+        <option value="" class="text-black">Select Role</option>
+        <option value="admin" class="text-black">Admin</option>
+        <option value="teacher" class="text-black">Teacher</option>
+        <option value="student" class="text-black">Student</option>
+      </select>
+
+      <input id="id" type="text" placeholder="Enter ID"
+        class="w-full p-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:ring-2 focus:ring-blue-300 outline-none mb-3">
+
+      <input id="password" type="password" placeholder="Enter Password"
+        class="w-full p-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:ring-2 focus:ring-blue-300 outline-none mb-4">
+
+      <button id="loginBtn"
+        class="w-full bg-blue-400 hover:bg-blue-500 transition text-black font-bold py-3 rounded-lg shadow-lg">Login</button>
+
+      <div id="msg" class="text-center text-sm mt-3"></div>
+
+      <p class="text-center text-gray-200 mt-4">
+        Don't have an account?
+        <a href="register.html" class="text-blue-300 font-semibold hover:underline">Register here</a>
+      </p>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-black/70 text-white glass-box mt-10">
+    <div class="max-w-7xl mx-auto py-10 px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
+
+      <!-- About College -->
+      <div>
+        <h3 class="text-lg font-semibold text-blue-300 mb-2">About Our College</h3>
+        <p class="text-sm text-gray-300 leading-relaxed">
+          We are a VTU affiliated institution focused on academic excellence,
+          innovation and student development. This portal simplifies exam hall allocations
+          for students, teachers and administrators.
+        </p>
+      </div>
+
+      <!-- Contact Us -->
+      <div>
+        <h3 class="text-lg font-semibold text-blue-300 mb-2">Contact Us</h3>
+        <p class="text-sm text-gray-300">📍 Kalaburagi, Karnataka</p>
+        <p class="text-sm text-gray-300 mt-1">📞 +91 9876543210</p>
+        <p class="text-sm text-gray-300 mt-1">✉️ support@college.edu</p>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <h3 class="text-lg font-semibold text-blue-300 mb-2">Quick Links</h3>
+        <ul class="text-sm space-y-2 text-gray-300">
+          <li><a href="#" class="hover:text-blue-300">College Website</a></li>
+          <li><a href="#" class="hover:text-blue-300">Examination Cell</a></li>
+          <li><a href="#" class="hover:text-blue-300">Student Services</a></li>
+          <li><a href="#" class="hover:text-blue-300">Help Desk</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="text-center py-4 border-t border-white/20 text-gray-400 text-sm">
+      © 2025 Exam Hall Management System · All Rights Reserved
+    </div>
+  </footer>
+
+  <!-- JS Logic (Unchanged) -->
+  <script>
+    const API_BASE_URL = 'http://127.0.0.1:5000';
+
+    document.getElementById('loginBtn').addEventListener('click', function (e) {
+      e.preventDefault();
+      handleLogin();
+    });
+
+    async function handleLogin() {
+      const userType = document.getElementById('role').value;
+      const userId = document.getElementById('id').value;
+      const password = document.getElementById('password').value;
+
+      const msg = document.getElementById('msg');
+      const loginBtn = document.getElementById('loginBtn');
+
+      if (!userType || !userId || !password) {
+        showMessage("Please fill in all fields", "error");
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Logging in...";
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userType, userId, password }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          showMessage(data.message, "success");
+
+          sessionStorage.setItem("currentUser", JSON.stringify(data.user));
+
+          localStorage.removeItem('currentStudentName');
+          localStorage.removeItem('currentStudentId');
+          localStorage.removeItem('currentTeacherName');
+          localStorage.removeItem('currentTeacherId');
+
+          setTimeout(() => {
+            let redirectPage = '/home';
+            if (userType === 'student') redirectPage = '/allocations/student-home';
+            if (userType === 'teacher') redirectPage = '/allocations/teacher-home';
+            window.location.href = redirectPage;
+          }, 1500);
+        } else {
+          showMessage(data.message || "Login failed", "error");
+        }
+      } catch (e) {
+        showMessage("Server error. Try again later.", "error");
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login";
+      }
+    }
+
+    function showMessage(message, type) {
+      const msg = document.getElementById('msg');
+      msg.textContent = message;
+      msg.className = type === "error" ? "text-red-300" : "text-green-300";
+    }
+
+    if (userType === "student") {
+    window.location.href = "/student/student-home.html";
+}
+else if (userType === "teacher") {
+    window.location.href = "/teacher/teacher-home.html";
+}
+else if (userType === "admin") {
+    window.location.href = "/admin/admin-home.html";
+}
+
+  </script>
+
+</body>
+
+</html>

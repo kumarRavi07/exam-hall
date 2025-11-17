@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home - Exam Hall Management System</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: "Poppins", sans-serif;
+    height: 100vh;
+    overflow-x: hidden;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transition: background-image 1.5s ease-in-out;
+    color: white;
+  }
+
+  /* Background slider */
+  .bg-overlay {
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,0.55);
+    pointer-events:none;
+  }
+
+  header {
+    background: rgba(0,0,0,0.75);
+    padding: 12px 0;
+    width: 100%;
+    z-index: 10;
+    position: relative;
+    box-shadow:0 2px 10px rgba(0,0,0,0.4);
+  }
+
+  nav ul {
+    list-style:none;
+    display:flex;
+    justify-content:center;
+    gap:20px;
+  }
+
+  nav ul li {
+    position:relative;
+  }
+
+  nav ul li a {
+    color:#eee;
+    text-decoration:none;
+    padding:10px 18px;
+    display:block;
+    border-radius:6px;
+    font-weight:600;
+    transition:0.3s;
+  }
+
+  nav ul li a:hover {
+    background:#3498db;
+    color:white;
+  }
+
+  .dropdown-content {
+    display:none;
+    position:absolute;
+    top:100%;
+    left:50%;
+    transform:translateX(-50%);
+    background:white;
+    width:180px;
+    border-radius:8px;
+    overflow:hidden;
+    box-shadow:0 3px 14px rgba(0,0,0,0.4);
+    z-index:20;
+  }
+
+  .dropdown-content a {
+    padding:10px 15px;
+    color:#333;
+    text-decoration:none;
+    display:block;
+    font-weight:500;
+  }
+
+  .dropdown-content a:hover {
+    background:#f1f1f1;
+  }
+
+  .dropdown:hover .dropdown-content {
+    display:block;
+  }
+
+  /* Hero Section */
+  .hero {
+    text-align:center;
+    margin-top:100px;
+    padding:40px;
+    background:rgba(0,0,0,0.45);
+    border-radius:15px;
+    width:80%;
+    max-width:900px;
+    margin-left:auto;
+    margin-right:auto;
+    box-shadow:0 10px 35px rgba(0,0,0,0.45);
+  }
+
+  .hero h1 {
+    font-size:3rem;
+    font-weight:800;
+    margin-bottom:15px;
+  }
+
+  .hero p {
+    font-size:1.25rem;
+    line-height:1.6;
+    opacity:0.9;
+  }
+
+  /* Quick Actions Grid */
+  .grid-container {
+    margin:50px auto;
+    width:90%;
+    max-width:1100px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:25px;
+  }
+
+  .card {
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.2);
+    padding:25px;
+    border-radius:15px;
+    text-align:center;
+    backdrop-filter:blur(10px);
+    transition:0.4s;
+    cursor:pointer;
+  }
+
+  .card:hover {
+    transform:translateY(-6px);
+    background:rgba(255,255,255,0.22);
+  }
+
+  .card h3 {
+    font-size:1.3rem;
+    margin-bottom:10px;
+    font-weight:700;
+  }
+
+  .card p {
+    font-size:0.95rem;
+    opacity:0.9;
+  }
+
+  footer {
+    background:#1a1a1a;
+    padding:18px;
+    color:#aaa;
+    text-align:center;
+    margin-top:60px;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="bg-overlay"></div>
+
+<header>
+  <nav>
+    <ul>
+      <li><a href="home.html">Home</a></li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+
+      <li class="dropdown">
+        <a href="#">Exams</a>
+        <div class="dropdown-content">
+          <a href="add-exam.html">Add Exam</a>
+          <a href="view-exam.html">View Exams</a>
+        </div>
+      </li>
+
+      <li class="dropdown">
+        <a href="#">Rooms</a>
+        <div class="dropdown-content">
+          <a href="add-room.html">Add Room</a>
+          <a href="view-room.html">View Rooms</a>
+        </div>
+      </li>
+
+      <li class="dropdown">
+        <a href="#">Subjects</a>
+        <div class="dropdown-content">
+          <a href="add-subject.html">Add Subject</a>
+          <a href="view-subject.html">View Subjects</a>
+        </div>
+      </li>
+
+      <li class="dropdown">
+        <a href="#">Teachers</a>
+        <div class="dropdown-content">
+          <a href="add-teacher.html">Add Teacher</a>
+          <a href="view-teacher.html">View Teachers</a>
+        </div>
+      </li>
+
+      <li class="dropdown">
+        <a href="#">Allocations</a>
+        <div class="dropdown-content">
+          <a href="add-allocations.html">Room Allocation</a>
+          <a href="view-allocations.html">View Room Allocations</a>
+          <a href="student-allocations.html">Student Allocation</a>
+          <a href="view-student-allocations.html">View Student Allocations</a>
+        </div>
+      </li>
+
+      <li class="dropdown">
+        <a href="#">Students</a>
+        <div class="dropdown-content">
+          <a href="add-student.html">Add Student</a>
+          <a href="view-student.html">View Students</a>
+        </div>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <h1>Welcome to Exam Hall Management System</h1>
+  <p>Manage exams, rooms, subjects, teachers, and student allocations with ease and precision.  
+     A complete digital system for colleges to simplify exam operations.</p>
+</section>
+
+<!-- Quick Access Cards -->
+<div class="grid-container">
+
+  <div class="card" onclick="location.href='view-exam.html'">
+    <h3>📘 Manage Exams</h3>
+    <p>Create, update and manage exam schedules.</p>
+  </div>
+
+  <div class="card" onclick="location.href='view-room.html'">
+    <h3>🏫 Manage Rooms</h3>
+    <p>Add rooms, capacities, and map them to exams.</p>
+  </div>
+
+  <div class="card" onclick="location.href='view-subject.html'">
+    <h3>📚 Manage Subjects</h3>
+    <p>Organize subjects for departments and semesters.</p>
+  </div>
+
+  <div class="card" onclick="location.href='view-teacher.html'">
+    <h3>👩‍🏫 Manage Teachers</h3>
+    <p>Assign invigilators and manage teacher details.</p>
+  </div>
+
+  <div class="card" onclick="location.href='view-allocations.html'">
+    <h3>🗂 Room Allocations</h3>
+    <p>Assign students & teachers to exam halls.</p>
+  </div>
+
+  <div class="card" onclick="location.href='view-student.html'">
+    <h3>🎓 Manage Students</h3>
+    <p>View, add, update student details instantly.</p>
+  </div>
+
+</div>
+
+<footer>
+  © 2025 Exam Hall Management System · All Rights Reserved  
+</footer>
+
+<script>
+  // Real college images (HD)
+  const images = [
+      // "https://images.unsplash.com/photo-1503676382389-4809596d5290?auto=format&fit=crop&w=1650&q=80",
+      // "https://images.unsplash.com/photo-1596495577886-d920f1fb7238?auto=format&fit=crop&w=1650&q=80",
+    //  "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1650&q=80",/
+     "https://images.unsplash.com/photo-1537202108838-e7072bad1927?auto=format&fit=crop&w=1650&q=80"
+  ];
+
+  let index = 0;
+  function changeBackground() {
+    document.body.style.backgroundImage = `url('${images[index]}')`;
+    index = (index + 1) % images.length;
+  }
+
+  changeBackground();             // initial
+  setInterval(changeBackground, 6000); // change every 6 seconds
+</script>
+
+</body>
+</html>
