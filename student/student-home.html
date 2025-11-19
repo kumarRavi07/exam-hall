@@ -1,156 +1,318 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Dashboard — Exam Hall Management</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Dashboard — Exam Hall Management</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 
-    <style>
-        body {
-            background-image: url('../assets/backgrounds/college-bg.jpg'); 
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-        }
+  <style>
+    :root{
+      --brand: #0ea5e9; /* blue-400 */
+      --muted: #94a3b8;
+    }
+    html,body{height:100%}
+    body { font-family: "Poppins", sans-serif; background: linear-gradient(180deg,#f8fafc 0%, #eef2f7 100%); color:#0f172a; }
 
-        .glass {
-            backdrop-filter: blur(20px);
-            background: rgba(255, 255, 255, 0.15);
-        }
+    /* subtle card lift */
+    .card { transition: transform .18s ease, box-shadow .18s ease; }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 14px 40px rgba(15,23,42,0.08); }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+    /* table zebra */
+    .table-row:nth-child(even){ background: rgba(14,165,233,0.03); }
 
-        .fade {
-            animation: fadeIn 0.9s ease-in-out;
-        }
-
-        .hover-row:hover {
-            background: rgba(255, 255, 255, 0.25);
-        }
-
-        .profile-hover:hover {
-            scale: 1.1;
-            background: rgba(255, 255, 255, 0.4);
-        }
-    </style>
+    /* print friendly */
+    @media print{
+      nav, .sidebar, .controls { display:none !important; }
+      body { background: #fff; color: #000; }
+    }
+  </style>
 </head>
 
-<body class="min-h-screen text-white relative">
+<body class="min-h-screen">
 
-    <!-- Dark overlay -->
-    <div class="absolute inset-0 bg-black/70"></div>
-
-    <!-- Navbar -->
-    <header class="relative z-10 glass p-5 shadow flex justify-between items-center">
-        <h1 class="text-2xl font-bold tracking-wide text-blue-300">Student Dashboard</h1>
+  <!-- NAVBAR -->
+  <nav class="bg-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-4">
+          <a href="../admin/index.html" class="inline-flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-bold">VT</div>
+            <div>
+              <div class="text-sm font-semibold">Exam Hall Management</div>
+              <div class="text-xs text-gray-500 -mt-0.5">Student Portal</div>
+            </div>
+          </a>
+        </div>
 
         <div class="flex items-center gap-4">
+          <button id="refreshBtn" title="Refresh" class="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-md bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100">
+            &#x21bb; Refresh
+          </button>
 
-            <!-- Profile button -->
-            <button onclick="window.location.href='profile.html'"
-                class="w-12 h-12 rounded-full border-2 border-white/70 profile-hover flex items-center justify-center transition">
-                <img src="../student/student-profile.html" class="w-10 h-10 rounded-full">
-            </button>
-
-            <!-- Refresh button -->
-            <button id="logoutBtn" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded font-semibold">
-                Refresh
-            </button>
-        </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="relative z-10 fade max-w-5xl mx-auto mt-10 p-6 glass rounded-xl shadow-xl">
-
-        <h2 class="text-3xl font-bold mb-2 text-white">Welcome, 
-            <span id="studentName"></span>
-        </h2>
-        <p class="text-blue-200 mb-6">Here is your exam hall schedule & details.</p>
-
-        <!-- Student Info Section -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-
-            <!-- Profile Card -->
-            <div class="glass p-5 rounded-xl shadow text-center">
-                <img src="../assets/profile/default-student.png" 
-                     class="w-24 h-24 mx-auto rounded-full mb-3 shadow-lg border-2 border-white/50">
-                <h3 class="text-xl font-semibold" id="stuNameCard"></h3>
-                <p class="text-blue-200" id="stuIdCard"></p>
+          <!-- Profile / Logout -->
+          <div class="flex items-center gap-3">
+            <div class="text-right mr-2 hidden sm:block">
+              <div id="displayName" class="text-sm font-medium">John Doe</div>
+              <div id="displayId" class="text-xs text-gray-500">CSE21CS045</div>
             </div>
 
-            <!-- Details Card -->
-            <div class="glass p-5 rounded-xl shadow col-span-2">
-                <h3 class="text-xl font-semibold mb-3">Student Information</h3>
-                <p><strong>Register No:</strong> <span id="stuReg"></span></p>
-                <p><strong>Department:</strong> <span id="stuDept">Computer Science</span></p>
+            <img id="avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80"
+                 alt="profile" class="w-10 h-10 rounded-full border border-slate-200 shadow-sm"/>
+
+            <button id="logout" class="ml-2 px-3 py-2 rounded-md bg-red-500 text-white hover:bg-red-600">
+              Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto px-4 mt-6 grid grid-cols-12 gap-6">
+    <!-- SIDEBAR -->
+    <aside class="col-span-12 lg:col-span-3">
+      <div class="sticky top-20 space-y-4">
+        <div class="bg-white p-4 rounded-xl border card">
+          <div class="flex items-center gap-4">
+            <img id="sideAvatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80" class="w-16 h-16 rounded-full border"/>
+            <div>
+              <div id="sideName" class="font-semibold text-lg">John Doe</div>
+              <div id="sideId" class="text-sm text-gray-500">CSE21CS045</div>
             </div>
-
+          </div>
+          <hr class="my-3 border-dashed border-slate-200" />
+          <div class="space-y-2">
+            <a class="block px-3 py-2 rounded-md text-sm hover:bg-slate-50" href="student-home.html">Dashboard</a>
+            <a class="block px-3 py-2 rounded-md text-sm hover:bg-slate-50" href="student-exams.html">My Exams</a>
+            <a class="block px-3 py-2 rounded-md text-sm hover:bg-slate-50" href="student-hallticket.html">Hall Ticket</a>
+            <a class="block px-3 py-2 rounded-md text-sm hover:bg-slate-50" href="student-profile.html">Profile</a>
+            <a class="block px-3 py-2 rounded-md text-sm hover:bg-slate-50" href="student-contacts.html">Contact Office</a>
+          </div>
         </div>
 
-        <!-- Exam Schedule Table -->
-        <h3 class="text-2xl font-bold mb-4">Your Exam Schedule</h3>
-
-        <div class="overflow-x-auto">
-            <table class="min-w-full glass text-white rounded-xl overflow-hidden">
-                <thead class="bg-black/50">
-                    <tr>
-                        <th class="p-3">Date</th>
-                        <th class="p-3">Subject</th>
-                        <th class="p-3">Room</th>
-                        <th class="p-3">Seat</th>
-                        <th class="p-3">Invigilator</th>
-                    </tr>
-                </thead>
-                <tbody id="examBody" class="bg-white/10"></tbody>
-            </table>
+        <div class="bg-white p-4 rounded-xl border card">
+          <div class="text-sm text-gray-600 font-semibold mb-3">Quick Stats</div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="text-center">
+              <div class="text-lg font-bold">03</div>
+              <div class="text-xs text-gray-500">Exams</div>
+            </div>
+            <div class="text-center">
+              <div class="text-lg font-bold">02</div>
+              <div class="text-xs text-gray-500">Halls</div>
+            </div>
+            <div class="text-center">
+              <div class="text-lg font-bold">01</div>
+              <div class="text-xs text-gray-500">Invigs</div>
+            </div>
+          </div>
         </div>
+
+        <div class="hidden lg:block bg-white p-4 rounded-xl border card">
+          <div class="text-sm font-semibold mb-2">Important Note</div>
+          <p class="text-xs text-gray-600">Please carry a valid college ID and the printed hall ticket to the exam hall. Reach 30 minutes before start time.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="col-span-12 lg:col-span-9 space-y-6">
+      <!-- welcome card -->
+      <section class="bg-white p-6 rounded-xl border card">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-bold">Welcome back, <span id="greetName">John</span></h2>
+            <p class="text-sm text-gray-600 mt-1">Here is your upcoming exam schedule and quick actions.</p>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button id="downloadAll" class="px-4 py-2 rounded-md bg-sky-500 text-white hover:bg-sky-600">Download All Tickets</button>
+            <button id="printBtn" class="px-4 py-2 rounded-md border border-slate-200">Print</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-xl border card">
+          <div class="text-xs text-gray-500">Next Exam</div>
+          <div class="text-lg font-semibold mt-1">Computer Networks</div>
+          <div class="text-sm text-gray-500 mt-2">Date: 28 Jan 2025 — Room: 203-B</div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border card">
+          <div class="text-xs text-gray-500">Seat No.</div>
+          <div class="text-lg font-semibold mt-1">45</div>
+          <div class="text-sm text-gray-500 mt-2">Invigilator: Mrs. Menakshi</div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border card">
+          <div class="text-xs text-gray-500">Status</div>
+          <div class="text-lg font-semibold mt-1 text-emerald-600">All Set</div>
+          <div class="text-sm text-gray-500 mt-2">No pending actions</div>
+        </div>
+      </section>
+
+      <!-- search & controls -->
+      <section class="bg-white p-4 rounded-xl border card">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <input id="search" type="search" placeholder="Search subject or room..." class="px-3 py-2 border rounded-md w-72" />
+            <select id="filter" class="px-3 py-2 border rounded-md">
+              <option value="">All</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="past">Past</option>
+            </select>
+          </div>
+
+          <div class="controls flex items-center gap-2">
+            <button id="exportCsv" class="px-3 py-2 rounded-md border">Export CSV</button>
+            <button id="togglePast" class="px-3 py-2 rounded-md">Show Past</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- table -->
+      <section class="bg-white p-4 rounded-xl border card overflow-x-auto">
+        <h3 class="text-lg font-semibold mb-4">Exam Schedule</h3>
+
+        <table class="min-w-full text-left">
+          <thead class="text-sm text-gray-500 border-b">
+            <tr>
+              <th class="p-3">Date</th>
+              <th class="p-3">Day</th>
+              <th class="p-3">Subject</th>
+              <th class="p-3">Time</th>
+              <th class="p-3">Room</th>
+              <th class="p-3">Seat</th>
+              <th class="p-3">Invigilator</th>
+              <th class="p-3">Action</th>
+            </tr>
+          </thead>
+          <tbody id="examTableBody" class="text-sm">
+            <!-- rows injected by JS -->
+          </tbody>
+        </table>
+      </section>
 
     </main>
+  </div>
 
-    <!-- JS -->
-    <script>
-        // Dummy manual user (NO login needed)
-        const user = {
-            name: "John Doe",
-            id: "CSE21CS045",
-            exams: [
-                { date: "2025-01-28", subject: "Computer Networks", room: "203-B", seat: "45", invigilator: "Mrs. Menakshi" },
-                { date: "2025-01-30", subject: "Java Programming", room: "108-A", seat: "22", invigilator: "Mr. Prakash" },
-                { date: "2025-02-02", subject: "Operating Systems", room: "301-C", seat: "12", invigilator: "Dr. Shilpa" }
-            ]
-        };
+  <footer class="max-w-7xl mx-auto px-4 mt-10 pb-8 text-sm text-gray-500">
+    © 2025 Exam Hall Management System · Visvesvaraya Technological University — All rights reserved.
+  </footer>
 
-        // Set Student Details
-        document.getElementById("studentName").innerText = user.name;
-        document.getElementById("stuNameCard").innerText = user.name;
-        document.getElementById("stuIdCard").innerText = user.id;
-        document.getElementById("stuReg").innerText = user.id;
+  <!-- JS: sample data + interactions -->
+  <script>
+    // sample user (replace with real data)
+    const user = {
+      name: 'John Doe',
+      id: 'CSE21CS045',
+      avatar: document.getElementById('avatar').src,
+      exams: [
+        { date: '2025-01-28', day: 'Tue', subject: 'Computer Networks', time: '09:30 AM - 12:30 PM', room: '203-B', seat: '45', invigilator: 'Mrs. Menakshi' },
+        { date: '2025-01-30', day: 'Thu', subject: 'Java Programming', time: '02:00 PM - 05:00 PM', room: '108-A', seat: '22', invigilator: 'Mr. Prakash' },
+        { date: '2025-02-02', day: 'Sun', subject: 'Operating Systems', time: '09:30 AM - 12:30 PM', room: '301-C', seat: '12', invigilator: 'Dr. Shilpa' }
+      ]
+    };
 
-        // Fill Exam Table
-        const examBody = document.getElementById("examBody");
+    // set basic info
+    document.getElementById('displayName').innerText = user.name;
+    document.getElementById('displayId').innerText = user.id;
+    document.getElementById('greetName').innerText = user.name.split(' ')[0];
+    document.getElementById('sideName').innerText = user.name;
+    document.getElementById('sideId').innerText = user.id;
+    document.getElementById('sideAvatar').src = user.avatar;
 
-        user.exams.forEach(exam => {
-            examBody.innerHTML += `
-                <tr class="text-center border-b border-white/20 hover-row transition">
-                    <td class="p-3">${exam.date}</td>
-                    <td class="p-3">${exam.subject}</td>
-                    <td class="p-3">${exam.room}</td>
-                    <td class="p-3">${exam.seat}</td>
-                    <td class="p-3">${exam.invigilator}</td>
-                </tr>
-            `;
-        });
+    // inject table rows
+    const tbody = document.getElementById('examTableBody');
+    function renderRows(list) {
+      tbody.innerHTML = '';
+      list.forEach((ex, i) => {
+        const tr = document.createElement('tr');
+        tr.className = 'table-row';
+        tr.innerHTML = `
+          <td class="p-3 align-top">${ex.date}</td>
+          <td class="p-3 align-top">${ex.day}</td>
+          <td class="p-3 align-top">${ex.subject}</td>
+          <td class="p-3 align-top">${ex.time}</td>
+          <td class="p-3 align-top">${ex.room}</td>
+          <td class="p-3 align-top">${ex.seat}</td>
+          <td class="p-3 align-top">${ex.invigilator}</td>
+          <td class="p-3 align-top">
+            <button class="px-3 py-1 rounded-md bg-sky-500 text-white text-sm" onclick="downloadTicket(${i})">Download</button>
+            <button class="px-3 py-1 rounded-md border text-sm ml-2" onclick="viewDetails(${i})">Details</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+    renderRows(user.exams);
 
-        // Refresh Button
-        document.getElementById("logoutBtn").onclick = () => location.reload();
-    </script>
+    // actions
+    function downloadTicket(index) {
+      const ex = user.exams[index];
+      const text = `Hall Ticket\n\nName: ${user.name}\nID: ${user.id}\nSubject: ${ex.subject}\nDate: ${ex.date}\nTime: ${ex.time}\nRoom: ${ex.room}\nSeat: ${ex.seat}\nInvigilator: ${ex.invigilator}`;
+      const blob = new Blob([text], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `${user.id}_${ex.subject.replace(/\s+/g,'_')}_hallticket.txt`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
 
+    function viewDetails(index) {
+      const ex = user.exams[index];
+      alert(`${ex.subject}\n\nDate: ${ex.date}\nTime: ${ex.time}\nRoom: ${ex.room}\nSeat: ${ex.seat}\nInvigilator: ${ex.invigilator}`);
+    }
+
+    // page controls
+    document.getElementById('logout').addEventListener('click', () => {
+      // if you need to clear sessionStorage/localStorage do it here
+      // sessionStorage.clear();
+      window.location.href = 'index.html';
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => location.reload());
+    document.getElementById('downloadAll').addEventListener('click', () => {
+      // naive: download each one sequentially
+      user.exams.forEach((_,i) => downloadTicket(i));
+      alert('Downloaded all hall tickets (browser may block multiple downloads).');
+    });
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+    // search & filter
+    document.getElementById('search').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const filtered = user.exams.filter(x => x.subject.toLowerCase().includes(q) || x.room.toLowerCase().includes(q));
+      renderRows(filtered);
+    });
+
+    document.getElementById('filter').addEventListener('change', (e) => {
+      // placeholder — in real app compute upcoming/past by date
+      if (e.target.value === 'past') {
+        renderRows(user.exams.slice(1)); // demo
+      } else {
+        renderRows(user.exams);
+      }
+    });
+
+    // export CSV
+    document.getElementById('exportCsv').addEventListener('click', () => {
+      const rows = [
+        ['Date','Day','Subject','Time','Room','Seat','Invigilator'],
+        ...user.exams.map(x => [x.date,x.day,x.subject,x.time,x.room,x.seat,x.invigilator])
+      ];
+      const csv = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `${user.id}_exams.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // accessibility: keyboard focus styles (Tailwind default helps)
+  </script>
 </body>
-
 </html>
