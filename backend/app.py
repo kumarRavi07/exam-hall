@@ -767,8 +767,7 @@ def delete_student_allocation(student_allocation_id):
         return jsonify({'message': 'Student allocation deleted successfully'}), 200
     return jsonify({'message': 'Student allocation not found'}), 404
 
-if __name__ == '__main__':
-    app.run(debug=True, use_reloader=False)
+# Move login_teacher route here (before app.run)
 @app.route('/login_teacher', methods=['POST'])
 def login_teacher():
     data = request.get_json()
@@ -793,4 +792,136 @@ def login_teacher():
         return jsonify({'message': 'Teacher login successful', 'name': teacher['name'], 'id': teacher['id'], 'type': 'teacher'}), 200
     else:
         return jsonify({'message': 'Invalid teacher name or ID'}), 401
+
+# Helper to safely serve files from admin folder (prefer public/admin then <project_root>/admin)
+def _serve_admin_file(filename):
+    if '..' in filename or filename.startswith('/'):
+        return jsonify({'message': 'Not found'}), 404
+    public_path = os.path.join(app.static_folder, 'admin', filename)
+    root_path = os.path.join(FRONTEND_DIR, 'admin', filename)
+    if os.path.exists(public_path):
+        return send_from_directory(os.path.join(app.static_folder, 'admin'), filename)
+    if os.path.exists(root_path):
+        return send_from_directory(os.path.join(FRONTEND_DIR, 'admin'), filename)
+    return jsonify({'message': 'Admin file not found'}), 404
+
+# Admin index
+@app.route('/admin/')
+def serve_admin_index():
+    return _serve_admin_file('index.html')
+
+# Explicit admin page routes (map endpoints to HTML files in admin/)
+@app.route('/admin/dashboard')
+def admin_dashboard():
+    return _serve_admin_file('dashboard.html')
+
+@app.route('/admin/manage-teachers')
+def admin_manage_teachers():
+    return _serve_admin_file('manage-teachers.html')
+
+@app.route('/admin/manage-students')
+def admin_manage_students():
+    return _serve_admin_file('manage-students.html')
+
+@app.route('/admin/manage-rooms')
+def admin_manage_rooms():
+    return _serve_admin_file('manage-rooms.html')
+
+@app.route('/admin/manage-exams')
+def admin_manage_exams():
+    return _serve_admin_file('manage-exams.html')
+
+@app.route('/admin/manage-subjects')
+def admin_manage_subjects():
+    return _serve_admin_file('manage-subjects.html')
+
+@app.route('/admin/allocations')
+def admin_allocations():
+    return _serve_admin_file('allocations.html')
+
+@app.route('/admin/student-allocations')
+def admin_student_allocations():
+    return _serve_admin_file('student-allocations.html')
+
+@app.route('/admin/add-allocations')
+def admin_add_allocations():
+    return _serve_admin_file('add-allocations.html')
+
+@app.route('/admin/add-exam')
+def admin_add_exam():
+    return _serve_admin_file('add-exam.html')
+
+@app.route('/admin/add-room')
+def admin_add_room():
+    return _serve_admin_file('add-room.html')
+
+@app.route('/admin/add-student')
+def admin_add_student():
+    return _serve_admin_file('add-student.html')
+
+@app.route('/admin/add-subject')
+def admin_add_subject():
+    return _serve_admin_file('add-subject.html')
+
+@app.route('/admin/add-teacher')
+def admin_add_teacher():
+    return _serve_admin_file('add-teacher.html')
+
+@app.route('/admin/edit-student')
+def admin_edit_student():
+    return _serve_admin_file('edit-student.html')
+
+@app.route('/admin/home')
+def admin_home():
+    return _serve_admin_file('home.html')
+
+@app.route('/admin/view-allocations')
+def admin_view_allocations():
+    return _serve_admin_file('view-allocations.html')
+
+@app.route('/admin/view-exam')
+def admin_view_exam():
+    return _serve_admin_file('view-exam.html')
+
+@app.route('/admin/view-room')
+def admin_view_room():
+    return _serve_admin_file('view-room.html')
+
+@app.route('/admin/view-student')
+def admin_view_student():
+    return _serve_admin_file('view-student.html')
+
+@app.route('/admin/view-subject')
+def admin_view_subject():
+    return _serve_admin_file('view-subject.html')
+
+@app.route('/admin/view-teacher')
+def admin_view_teacher():
+    return _serve_admin_file('view-teacher.html')
+
+# Fallback: serve any file under admin/ (keeps flexibility)
+@app.route('/admin/<path:filename>')
+def serve_admin_file(filename):
+    return _serve_admin_file(filename)
+
+# Catch-all route to serve any remaining HTML pages from public/ or project root
+@app.route('/<path:filename>')
+def serve_any_html(filename):
+    # Only handle .html requests here; leave APIs and other routes unaffected
+    if not filename.endswith('.html'):
+        return jsonify({'message': 'Not found'}), 404
+
+    # Prefer public directory first, then project root
+    public_path = os.path.join(app.static_folder, filename)
+    root_path = os.path.join(FRONTEND_DIR, filename)
+
+    if os.path.exists(public_path):
+        return send_from_directory(app.static_folder, filename)
+    if os.path.exists(root_path):
+        return send_from_directory(FRONTEND_DIR, filename)
+
+    return jsonify({'message': 'HTML file not found'}), 404
+
+if __name__ == '__main__':
+    app.run(debug=True, use_reloader=False)
 
